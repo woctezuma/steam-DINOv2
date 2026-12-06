@@ -13,8 +13,14 @@ def find_similar_app_ids(
     base_indices,
     num_neighbors=10,
     verbose=False,
+    match_precomputed_pipeline=False,
 ):
-    query_vector = get_features(query_app_id, preprocess, model)
+    query_vector = get_features(
+        query_app_id,
+        preprocess,
+        model,
+        match_precomputed_pipeline,
+    )
     scores, indices = search_faiss_index(index, query_vector, num_neighbors)
 
     similar_app_ids = convert_faiss_indices_to_app_ids(indices, base_apps, base_indices)
@@ -36,6 +42,7 @@ def get_matches(
     base_indices,
     num_neighbors=10,
     verbose=False,
+    match_precomputed_pipeline=False,
 ):
     file_index = retrieve_file_index(app_id, filtered_app_ids)
 
@@ -48,6 +55,8 @@ def get_matches(
             base_apps,
             base_indices,
             num_neighbors,
+            verbose,
+            match_precomputed_pipeline,
         )
         if verbose:
             print(f'[{app_id}] Computing features from scratch.')

@@ -49,9 +49,7 @@ Run [`match_steam_images.ipynb`][match-colab-notebook].
 [![Open In Colab][colab-badge]][match-colab-notebook]
 
 > [!Note]
-> For the same appID, there can exist some differences between matches computed on the fly and pre-computed matches, because matches are obtained based on features extracted from images resized with different interpolation algorithms:
-> - for on-the-fly matching, images are resized with [`transforms.InterpolationMode.BICUBIC`][dinov2-bicubic-interpolation],
-> - for pre-computed matches, images were resized by [`img2dataset`][img2dataset-downscale-interpolation] with [`cv2.INTER_AREA`][opencv-interpolation-flags], as suggested [in the doc][opencv-resize] of OpenCV for downscale interpolation.
+> To keep matches computed on the fly consistent with pre-computed matches, images downloaded on the fly are first downscaled to 300x450 with [`cv2.INTER_AREA`][opencv-interpolation-flags], i.e. the same interpolation algorithm as [`img2dataset`][img2dataset-downscale-interpolation] used when building the image dataset, before being resized with [`transforms.InterpolationMode.BICUBIC`][dinov2-bicubic-interpolation]. Set `match_precomputed_pipeline = False` in [`match_steam_images.ipynb`][match-colab-notebook] to disable this step.
 
 ## Results
 
@@ -61,6 +59,14 @@ For each game in the top 100 most played games in the past 2 weeks, the 10 most 
 - [ViT-L/14 distilled][wiki-results-ViTL].
 
 AppIDs for all these apps can be found in JSON files in [`data/similar_to_top_100/`](data/similar_to_top_100/).
+
+### Quantitative evaluation
+
+Run [`evaluate_models.py`](evaluate_models.py) to compare models quantitatively on the pre-computed top-100 matches, e.g. with the pairwise mean Jaccard@k between the retrieved neighbors:
+
+```bash
+python evaluate_models.py --k 10
+```
 
 > [!Note]
 > The linked pages contain a lot of images and might be slow to load depending on your Internet bandwidth.

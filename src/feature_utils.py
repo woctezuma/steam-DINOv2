@@ -5,8 +5,8 @@ from torchvision import transforms
 from src.image_utils import get_image
 
 
-def get_features(app_id, preprocess, model):
-    img = get_image(app_id)
+def get_features(app_id, preprocess, model, match_precomputed_pipeline=False):
+    img = get_image(app_id, match_precomputed_pipeline)
 
     if isinstance(img, np.ndarray):
         img = transforms.ToPILImage()(img)
