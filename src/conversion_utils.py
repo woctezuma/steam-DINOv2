@@ -8,6 +8,14 @@ def to_image_index(image_name, image_suffix=IMAGE_SUFFIX):
     return int(index_as_str)
 
 
+def convert_list_to_image_indices(l, image_suffix=IMAGE_SUFFIX):
+    return sorted([to_image_index(fname, image_suffix) for fname in l])
+
+
+def convert_nested_lists_to_image_indices(nested_lists, image_suffix=IMAGE_SUFFIX):
+    return [convert_list_to_image_indices(l, image_suffix) for l in nested_lists]
+
+
 def convert_faiss_single_output_to_app_id(i, base_apps, base_indices):
     return base_apps[base_indices[i]]
 

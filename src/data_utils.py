@@ -16,6 +16,16 @@ def load_data(fname):
     return data
 
 
+def save_to_json(data, fname) -> None:
+    with Path(fname).open("w", encoding="utf-8") as f:
+        json.dump(data, f, indent=True)
+
+
+def load_from_json(fname):
+    with Path(fname).open(encoding="utf-8") as f:
+        return json.load(f)
+
+
 def save_app_list(app_ids, fname=APP_LIST_FNAME):
     with Path(fname).open('w') as f:
         json.dump(app_ids, f)
