@@ -15,6 +15,8 @@ def retrieve_similar_app_ids_for_app_id_batch(
     base_indices,
     num_neighbors,
     verbose=False,
+    match_precomputed_pipeline=False,
+    device=None,
 ):
     dict_of_similar_app_ids = {}
 
@@ -31,9 +33,11 @@ def retrieve_similar_app_ids_for_app_id_batch(
                 base_indices,
                 num_neighbors,
                 verbose=verbose,
+                match_precomputed_pipeline=match_precomputed_pipeline,
+                device=device,
             )
         except (HTTPError, RuntimeError) as e:
-            print(f"[ERROR] appID = {app_id}")
+            print(f"[ERROR] appID = {app_id}: {e}")
             continue
 
         dict_of_similar_app_ids[app_id] = similar_app_ids[0]

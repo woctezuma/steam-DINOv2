@@ -1,2 +1,3 @@
-numpy
-pytest
+faiss-cpu==1.11.0.post1
+numpy==1.26.4
+pytest==8.4.1
