@@ -45,28 +45,51 @@ If you wish to filter the image dataset, identify issues with [`find_dataset_iss
 
 ## Usage
 
+Install the pinned runtime dependencies with Python 3.12:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+The default requirements use `faiss-cpu`. Feature extraction selects CUDA when available and otherwise falls back to CPU; pass `device="cpu"` or `device="cuda"` to override this. For CPU-only PyTorch wheels, install them before the remaining requirements:
+
+```bash
+python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.7.1+cpu torchvision==0.22.1+cpu
+python -m pip install -r requirements.txt
+```
+
 Run [`match_steam_images.ipynb`][match-colab-notebook].
 [![Open In Colab][colab-badge]][match-colab-notebook]
+
+The query appID is excluded from its recommendations. Searches request one extra neighbor and return up to `num_neighbors` results. Legacy precomputed rows are topped up from the FAISS index when self-filtering would otherwise make them too short.
 
 > [!Note]
 > To keep matches computed on the fly consistent with pre-computed matches, images downloaded on the fly are first downscaled to 300x450 with [`cv2.INTER_AREA`][opencv-interpolation-flags], i.e. the same interpolation algorithm as [`img2dataset`][img2dataset-downscale-interpolation] used when building the image dataset, before being resized with [`transforms.InterpolationMode.BICUBIC`][dinov2-bicubic-interpolation]. Set `match_precomputed_pipeline = False` in [`match_steam_images.ipynb`][match-colab-notebook] to disable this step.
 
 ## Results
 
-For each game in the top 100 most played games in the past 2 weeks, the 10 most similar games are retrieved with:
+For each game in the top 100 most played games in the past 2 weeks, similar games are retrieved with:
 - [ViT-S/14 distilled][wiki-results-ViTS],
 - [ViT-B/14 distilled][wiki-results-ViTB],
 - [ViT-L/14 distilled][wiki-results-ViTL].
 
-AppIDs for all these apps can be found in JSON files in [`data/similar_to_top_100/`](data/similar_to_top_100/).
+AppIDs for these apps can be found in JSON files in [`data/similar_to_top_100/`](data/similar_to_top_100/). This historical snapshot contains 96 successfully exported queries rather than a live Steam ranking. Self-matches have been removed; because the original arrays contained only 10 neighbors, some legacy lists now contain 9 recommendations. New searches request an extra neighbor and top up short legacy rows from the index when possible.
 
 ### Quantitative evaluation
 
-Run [`evaluate_models.py`](evaluate_models.py) to compare models quantitatively on the pre-computed top-100 matches, e.g. with the pairwise mean Jaccard@k between the retrieved neighbors:
+Run [`evaluate_models.py`](evaluate_models.py) to report dataset statistics and the pairwise mean Jaccard@k between retrieved neighbors, with self-matches excluded and common-query counts shown:
 
 ```bash
 python evaluate_models.py --k 10
 ```
+
+Model agreement measures consistency, not recommendation quality. A small, auditable same-franchise label set is provided in [`data/relevance_to_top_100.json`](data/relevance_to_top_100.json), with the labeling rule and app names documented in [`data/relevance_to_top_100.md`](data/relevance_to_top_100.md):
+
+```bash
+python evaluate_models.py --k 10 --relevance_file data/relevance_to_top_100.json
+```
+
+This adds Hit Rate@k and Recall@k, labeled-query coverage, and a deterministic random baseline over the appIDs represented in the evaluation data. The baseline defaults to 100 samples with seed 0; use `--baseline_samples` and `--seed` to change it, or `--baseline_samples 0` to disable it. Only queries with at least one relevant appID other than the query itself are scored. The bundled labels are illustrative and optimistically biased because queries were selected for having a clear franchise match in at least one snapshot; use independently selected, expanded labels for benchmark comparisons. Custom label files use the same JSON mapping of query appIDs to lists of relevant appIDs.
 
 > [!Note]
 > The linked pages contain a lot of images and might be slow to load depending on your Internet bandwidth.
@@ -191,7 +214,7 @@ War vehicles:
 
 ### Comparison of ViT-S, ViT-B and ViT-L
 
-Each model performs reasonably well in terms of image retrieval.
+The following examples illustrate the retrieval results for each model.
 
 #### ViT-S
 
@@ -264,6 +287,19 @@ Dinosaurs:
 Interestingly, the first match for *Monster Hunter* is correctly in the same franchise.
 
 ![Monster Hunter](https://github.com/woctezuma/steam-DINOv2/wiki/img/ViT-B/monster_hunter.jpg)
+
+## Development
+
+Run the lightweight unit tests and evaluation smoke test with:
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pytest tests/ -v
+python evaluate_models.py --k 10
+python evaluate_models.py --k 10 --relevance_file data/relevance_to_top_100.json
+```
+
+The torch-specific tests are skipped in this lightweight environment. CI also installs the full pinned runtime and runs import and CPU device smoke tests.
 
 ## References
 

@@ -27,6 +27,7 @@ def convert_faiss_indices_to_app_ids(faiss_indices, base_apps, base_indices):
         app_ids = [
             convert_faiss_single_output_to_app_id(i, base_apps, base_indices)
             for i in small_list
+            if i >= 0
         ]
         result.append(app_ids)
 
