@@ -4,7 +4,7 @@ img2dataset==1.45.0
 mediapy==1.2.2
 numpy==1.26.4
 opencv-python-headless==4.11.0.86
-requests==2.32.4
+requests==2.33.0
 steamspypi==0.7
 torch==2.7.1
 torchvision==0.22.1
